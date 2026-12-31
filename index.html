@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>معرض أعمالي | لقمة بيتي & زمرد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --surface: #ffffff;
+      --ink: #221f1e;
+      --muted: #66605c;
+      --wa: #25d366;
+      --wa-dark: #1ea853;
+      --border: #e6e0d8;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.06);
+
+      /* Loqma Beity (Bistro / Menu Theme) */
+      --lq-bg: #1c1614;
+      --lq-surface: #fffdf9;
+      --lq-accent: #b8332a;
+      --lq-accent-dark: #8e231c;
+      --lq-gold: #d49b35;
+
+      /* Zomorod (Boutique / Gallery Theme) */
+      --zm-bg: #fdf7f2;
+      --zm-surface: #ffffff;
+      --zm-accent: #c9643b;
+      --zm-accent-dark: #9e4724;
+      --zm-soft: #f7e6dc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Cairo", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.7;
+      padding-bottom: 96px;
+    }
+    a { text-decoration: none; color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .container { width: min(980px, 92%); margin: 0 auto; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .demo-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 10px 0;
+      color: #fff;
+    }
+    .demo-bar.lq-bar { background: var(--lq-bg); border-bottom: 2px solid var(--lq-gold); }
+    .demo-bar.zm-bar { background: #3b261d; border-bottom: 2px solid #e8a882; }
+
+    .demo-bar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 0.9rem;
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.14);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: none;
+    }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-wa:hover { background: var(--wa-dark); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-outline { background: #fff; border: 1.5px solid var(--border); color: var(--ink); }
+    .btn-sm { padding: 8px 14px; font-size: 0.85rem; }
+
+    /* Portfolio */
+    header.hero-main { text-align: center; padding: 52px 0 32px; }
+    .badge {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    header.hero-main h1 { font-size: clamp(1.85rem, 4vw, 2.6rem); font-weight: 800; line-height: 1.25; margin-bottom: 10px; }
+    header.hero-main p { color: var(--muted); max-width: 54ch; margin: 0 auto 20px; }
+
+    .grid-portfolio {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+      margin: 20px 0 36px;
+    }
+    .p-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .p-preview {
+      height: 150px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 800;
+      padding: 16px;
+      text-align: center;
+    }
+    .p-preview.food { background: repeating-linear-gradient(45deg, #1c1614, #1c1614 14px, #2b1d19 14px, #2b1d19 28px); border-bottom: 4px solid var(--lq-gold); }
+    .p-preview.handmade { background: radial-gradient(circle at top right, #f2a679, var(--zm-accent-dark)); border-bottom: 4px solid #f7e6dc; }
+    .p-body { padding: 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .p-body p { color: var(--muted); font-size: 0.92rem; flex: 1; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .actions .btn { flex: 1; padding: 10px 14px; font-size: 0.88rem; }
+
+    /* ================= LOQMA BEITY DESIGN (Bistro Menu List) ================= */
+    #view-loqma { background: var(--lq-bg); color: #fff; min-height: 100vh; padding-bottom: 110px; }
+    .lq-hero {
+      padding: 32px 0 22px;
+      border-bottom: 1px dashed rgba(212, 155, 53, 0.45);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .lq-kicker { color: var(--lq-gold); font-weight: 800; font-size: 0.88rem; letter-spacing: 0.5px; }
+    .lq-hero h1 { font-size: 2rem; font-weight: 800; }
+    .lq-hero p { color: #d6cdc7; font-size: 0.95rem; }
+
+    .lq-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin: 22px 0; }
+    .lq-tab {
+      background: transparent;
+      color: #e6ddd7;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 7px 15px;
+      font-weight: 700;
+    }
+    .lq-tab.active { background: var(--lq-accent); border-color: var(--lq-accent); color: #fff; }
+
+    .lq-list { display: flex; flex-direction: column; gap: 12px; }
+    .lq-row {
+      background: var(--lq-surface);
+      color: var(--ink);
+      border-radius: 10px;
+      border-right: 6px solid var(--lq-accent);
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .lq-row-meta { display: flex; align-items: center; gap: 14px; flex: 1; min-width: 220px; }
+    .lq-emoji {
+      width: 54px; height: 54px; border-radius: 10px;
+      background: #f6ebe6; display: grid; place-items: center; font-size: 1.6rem; flex-shrink: 0;
+    }
+    .lq-row h3 { font-size: 1.08rem; font-weight: 800; }
+    .lq-row p { color: var(--muted); font-size: 0.88rem; }
+    .lq-row-side { display: flex; align-items: center; gap: 12px; }
+    .lq-price { font-weight: 800; color: var(--lq-accent-dark); font-size: 1.02rem; }
+    .lq-add {
+      background: var(--lq-accent); color: #fff; border: none;
+      border-radius: 6px; padding: 8px 14px; font-weight: 700;
+    }
+    .lq-add:hover { background: var(--lq-accent-dark); }
+
+    /* ================= ZOMOROD DESIGN (Boutique Gallery) ================= */
+    #view-zomorod { background: var(--zm-bg); color: #2d1e17; min-height: 100vh; padding-bottom: 96px; }
+    .zm-hero {
+      text-align: center;
+      background: linear-gradient(180deg, #fff, var(--zm-soft));
+      border: 1px solid #edd7c9;
+      border-radius: 28px;
+      padding: 34px 22px;
+      margin: 24px 0 20px;
+    }
+    .zm-hero h1 { font-size: 2rem; font-weight: 800; color: var(--zm-accent-dark); margin-bottom: 6px; }
+    .zm-hero p { color: #6e5246; max-width: 52ch; margin: 0 auto; }
+
+    .zm-pills { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 18px 0 24px; }
+    .zm-pill {
+      background: #fff; color: #5b3f33; border: 1px solid #e3c8b8;
+      border-radius: 999px; padding: 7px 16px; font-weight: 700; font-size: 0.9rem;
+    }
+    .zm-pill.active { background: var(--zm-accent); border-color: var(--zm-accent); color: #fff; }
+
+    .zm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 22px; }
+    .zm-card {
+      background: var(--zm-surface);
+      border: 1px solid #eed9cc;
+      border-radius: 26px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 12px 26px rgba(158, 71, 36, 0.08);
+    }
+    .zm-thumb {
+      aspect-ratio: 4 / 3;
+      display: grid; place-items: center; font-size: 2.6rem;
+      background: linear-gradient(135deg, #fce8dc, #f4c7ab);
+    }
+    .zm-body { padding: 18px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .zm-chip {
+      align-self: flex-start; background: var(--zm-soft); color: var(--zm-accent-dark);
+      font-size: 0.76rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+    }
+    .zm-body h3 { font-size: 1.08rem; font-weight: 800; }
+    .zm-body p { color: #755b50; font-size: 0.89rem; flex: 1; }
+    .zm-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 10px; border-top: 1px solid #f4e5dc; }
+    .zm-price { font-weight: 800; color: var(--zm-accent-dark); }
+    .zm-btn {
+      background: var(--zm-accent); color: #fff; border-radius: 999px;
+      padding: 8px 14px; font-size: 0.84rem; font-weight: 700;
+    }
+
+    /* Cart Bar */
+    .cart-bar {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      width: min(92%, 640px); background: #120e0d; color: #fff;
+      border: 1px solid var(--lq-gold); padding: 12px 18px; border-radius: 14px;
+      display: none; align-items: center; justify-content: space-between; gap: 12px; z-index: 60;
+    }
+    .cart-bar.show { display: flex; }
+
+    .wa-float {
+      position: fixed; bottom: 18px; left: 18px; background: var(--wa); color: #fff;
+      padding: 12px 18px; border-radius: 999px; font-weight: 700;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.2); z-index: 40;
+    }
+    footer { text-align: center; color: var(--muted); font-size: 0.9rem; margin-top: 24px; }
+  </style>
+</head>
+<body>
+
+  <!-- PORTFOLIO -->
+  <div id="view-portfolio" class="view active">
+    <header class="hero-main container">
+      <span class="badge">معرض الأعمال • هويات مختلفة لكل نشاط</span>
+      <h1>منيو وكتالوج لمتجرك يطلب على واتساب مباشرة</h1>
+      <p>كل نموذج له ديزين مختلف تماماً حسب طبيعة النشاط — جرّب الاتنين من هنا.</p>
+      <a class="btn btn-wa" target="_blank" rel="noopener"
+         href="https://wa.me/201035930469?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%B4%D8%BA%D9%84%D9%83%20%D9%88%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D9%85%D9%84%20%D9%85%D9%88%D9%82%D8%B9%20%D9%84%D9%85%D8%AD%D9%84%D9%8A">
+        اطلب موقعك الآن عبر واتساب
+      </a>
+    </header>
+
+    <main class="container">
+      <div class="grid-portfolio">
+        <article class="p-card">
+          <div class="p-preview food">🍲 لقمة بيتي</div>
+          <div class="p-body">
+            <h2>منيو مطعم (قائمة أفقية داكنة)</h2>
+            <p>تصميم مستوحى من منيو المطاعم الكلاسيكية مع سطر واضح لكل صنف وحساب تلقائي للسلة.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-outline" data-open-view="loqma">معاينة النموذج</button>
+              <a class="btn btn-dark" target="_blank" rel="noopener"
+                 href="https://wa.me/201035930469?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D8%B2%D9%8A%20%D9%84%D9%82%D9%85%D8%A9%20%D8%A8%D9%8A%D8%AA%D9%8A">
+                عايز زي ده
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="p-card">
+          <div class="p-preview handmade">🧡 زمرد هاند ميد</div>
+          <div class="p-body">
+            <h2>بوتيك هاند ميد (جاليري فاتح ودائري)</h2>
+            <p>تصميم ناعم مستوحى من متاجر الهدايا والقطع اليدوية مع طلب مباشر لكل قطعة.</p>
+            <div class="actions">
+              <button type="button" class="btn btn-outline" data-open-view="zomorod">معاينة النموذج</button>
+              <a class="btn btn-dark" target="_blank" rel="noopener"
+                 href="https://wa.me/201035930469?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D9%88%D9%82%D8%B9%20%D8%B2%D9%8A%20%D8%B2%D9%85%D8%B1%D8%AF">
+                عايز زي ده
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <footer>للاستفسار والتفاصيل عبر واتساب: <strong>01035930469</strong></footer>
+    </main>
+
+    <a class="wa-float" target="_blank" rel="noopener"
+       href="https://wa.me/201035930469?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%D8%8C%20%D8%B4%D9%81%D8%AA%20%D8%A7%D9%84%D8%A8%D9%88%D8%B1%D8%AA%D9%81%D9%88%D9%84%D9%8A%D9%88%20%D8%A8%D8%AA%D8%A7%D8%B9%D9%83">
+      تواصل واتساب 💬
+    </a>
+  </div>
+
+  <!-- LOQMA BEITY -->
+  <div id="view-loqma" class="view">
+    <div class="demo-bar lq-bar">
+      <div class="container demo-bar-inner">
+        <span>قائمة طعام: <strong>لقمة بيتي</strong></span>
+        <button type="button" class="back-btn" data-open-view="portfolio">→ رجوع لمعرض الأعمال</button>
+      </div>
+    </div>
+
+    <main class="container">
+      <div class="lq-hero">
+        <div>
+          <div class="lq-kicker">BISTRO MENU • أكل بيتي وسخن</div>
+          <h1>🍲 لقمة بيتي</h1>
+          <p>اختار الأصناف من القائمة الأفقية وهتتجمع في السلة تلقائياً.</p>
+        </div>
+      </div>
+
+      <div class="lq-tabs" id="loqma-filters">
+        <button type="button" class="lq-tab active" data-cat="all">الكل</button>
+        <button type="button" class="lq-tab" data-cat="meals">وجبات</button>
+        <button type="button" class="lq-tab" data-cat="sandwiches">ساندوتشات</button>
+        <button type="button" class="lq-tab" data-cat="desserts">حلويات</button>
+      </div>
+
+      <div class="lq-list" id="loqma-list"></div>
+    </main>
+
+    <div class="cart-bar" id="loqma-cart">
+      <div><strong id="cart-count">0</strong> أصناف — الإجمالي: <strong id="cart-total">0 ج.م</strong></div>
+      <a class="btn btn-wa btn-sm" id="cart-wa" target="_blank" rel="noopener">إرسال الطلب واتساب</a>
+    </div>
+  </div>
+
+  <!-- ZOMOROD -->
+  <div id="view-zomorod" class="view">
+    <div class="demo-bar zm-bar">
+      <div class="container demo-bar-inner">
+        <span>كتالوج جاليري: <strong>زمرد هاند ميد</strong></span>
+        <button type="button" class="back-btn" data-open-view="portfolio">→ رجوع لمعرض الأعمال</button>
+      </div>
+    </div>
+
+    <main class="container">
+      <div class="zm-hero">
+        <h1>🧡 زمرد هاند ميد</h1>
+        <p>مساحة عرض دافئة للقطع اليدوية والهدايا — كل قطعة بتفاصيلها وزر طلب مباشر.</p>
+      </div>
+
+      <div class="zm-pills" id="zomorod-filters">
+        <button type="button" class="zm-pill active" data-cat="all">الكل</button>
+        <button type="button" class="zm-pill" data-cat="accessories">إكسسوارات</button>
+        <button type="button" class="zm-pill" data-cat="crochet">كروشيه</button>
+        <button type="button" class="zm-pill" data-cat="candles">شموع وديكور</button>
+      </div>
+
+      <div class="zm-grid" id="zomorod-grid"></div>
+    </main>
+  </div>
+
+  <script>
+    const WHATSAPP = "201035930469";
+    function waUrl(msg) {
+      return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
+    }
+
+    const views = {
+      portfolio: document.getElementById("view-portfolio"),
+      loqma: document.getElementById("view-loqma"),
+      zomorod: document.getElementById("view-zomorod")
+    };
+
+    function openView(name, updateHash = true) {
+      const target = views[name] ? name : "portfolio";
+      Object.entries(views).forEach(([key, el]) => {
+        const active = key === target;
+        el.classList.toggle("active", active);
+        el.style.display = active ? "block" : "none";
+      });
+      if (target !== "loqma") {
+        document.getElementById("loqma-cart").classList.remove("show");
+      } else {
+        updateCart();
+      }
+      if (updateHash) {
+        const nextHash = target === "portfolio" ? "" : `#${target}`;
+        if (window.location.hash !== nextHash) {
+          history.replaceState(null, "", nextHash || window.location.pathname + window.location.search);
+        }
+      }
+      window.scrollTo(0, 0);
+    }
+
+    function syncFromHash() {
+      const h = (window.location.hash || "").replace("#", "");
+      openView(h === "loqma" || h === "zomorod" ? h : "portfolio", false);
+    }
+
+    window.addEventListener("hashchange", syncFromHash);
+    syncFromHash();
+
+    const loqmaItems = [
+      { id: 1, name: "طاجن فراخ بالبطاطس", cat: "meals", emoji: "🍲", desc: "فراخ متبلة بيتي مع أرز بالشعرية.", price: 145 },
+      { id: 2, name: "مكرونة بشاميل بيتي", cat: "meals", emoji: "🍝", desc: "صينية ساخنة بلحمة مفرومة وجبنة.", price: 120 },
+      { id: 3, name: "ساندوتش كفتة مشوية", cat: "sandwiches", emoji: "🥖", desc: "مع طحينة وبقدونس وخبز طازج.", price: 65 },
+      { id: 4, name: "أم علي بالمكسرات", cat: "desserts", emoji: "🍮", desc: "طاجن دافي باللبن والقشطة والمكسرات.", price: 55 }
+    ];
+
+    let cart = {};
+    function renderLoqma(cat = "all") {
+      const list = cat === "all" ? loqmaItems : loqmaItems.filter(i => i.cat === cat);
+      document.getElementById("loqma-list").innerHTML = list.map(i => `
+        <div class="lq-row">
+          <div class="lq-row-meta">
+            <div class="lq-emoji">${i.emoji}</div>
+            <div>
+              <h3>${i.name}</h3>
+              <p>${i.desc}</p>
+            </div>
+          </div>
+          <div class="lq-row-side">
+            <span class="lq-price">${i.price} ج.م</span>
+            <button type="button" class="lq-add" data-add="${i.id}">+ أضف</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateCart() {
+      let count = 0, total = 0, lines = [];
+      for (const [id, qty] of Object.entries(cart)) {
+        const item = loqmaItems.find(i => i.id == id);
+        if (!item) continue;
+        count += qty;
+        total += item.price * qty;
+        lines.push(`${item.name} × ${qty} = ${item.price * qty} ج.م`);
+      }
+      const bar = document.getElementById("loqma-cart");
+      if (views.loqma.classList.contains("active") && count > 0) {
+        bar.classList.add("show");
+        document.getElementById("cart-count").textContent = count;
+        document.getElementById("cart-total").textContent = total + " ج.م";
+        document.getElementById("cart-wa").href = waUrl(`مرحباً لقمة بيتي، أريد طلب:\n${lines.join("\n")}\nالإجمالي: ${total} ج.م`);
+      } else {
+        bar.classList.remove("show");
+      }
+    }
+
+    const zomorodItems = [
+      { id: 1, name: "عقد خرز دافئ", cat: "accessories", label: "إكسسوارات", emoji: "📿", desc: "تصميم يدوي بخرز مطفي وألوان غروب الشمس.", price: "220 ج.م" },
+      { id: 2, name: "حقيبة كروشيه صغيرة", cat: "crochet", label: "كروشيه", emoji: "👜", desc: "غرز متماسكة وبطانة خفيفة مناسبة للخروج.", price: "480 ج.م" },
+      { id: 3, name: "شمعة عنبر وبرتقال", cat: "candles", label: "شموع وديكور", emoji: "🕯️", desc: "شمع معطر برائحة دافئة في وعاء سيراميك.", price: "190 ج.م" },
+      { id: 4, name: "سوار حروف وهدايا", cat: "accessories", label: "إكسسوارات", emoji: "✨", desc: "قابل للتخصيص حسب الاسم أو اللون المطلوب.", price: "135 ج.م" }
+    ];
+
+    function renderZomorod(cat = "all") {
+      const list = cat === "all" ? zomorodItems : zomorodItems.filter(i => i.cat === cat);
+      document.getElementById("zomorod-grid").innerHTML = list.map(i => `
+        <article class="zm-card">
+          <div class="zm-thumb">${i.emoji}</div>
+          <div class="zm-body">
+            <span class="zm-chip">${i.label}</span>
+            <h3>${i.name}</h3>
+            <p>${i.desc}</p>
+            <div class="zm-foot">
+              <span class="zm-price">${i.price}</span>
+              <a class="zm-btn" target="_blank" rel="noopener"
+                 href="${waUrl(`مرحباً زمرد، أريد طلب: ${i.name} (${i.price})`)}">
+                اطلب الآن
+              </a>
+            </div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    document.addEventListener("click", (e) => {
+      const openBtn = e.target.closest("[data-open-view]");
+      if (openBtn) {
+        e.preventDefault();
+        openView(openBtn.getAttribute("data-open-view"), true);
+        return;
+      }
+
+      const addBtn = e.target.closest("[data-add]");
+      if (addBtn) {
+        co
